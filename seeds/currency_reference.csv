@@ -1,0 +1,5 @@
+iso4217_code,numeric_code,currency_name,minor_unit,currency_status
+USD,840,US Dollar,2,active
+CAD,124,Canadian Dollar,2,active
+EUR,978,Euro,2,active
+GBP,826,Pound Sterling,2,active

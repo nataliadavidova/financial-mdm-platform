@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: metricflow_time_spine
+    description: >-
+      Technical day-grain calendar required by the installed MetricFlow validator.
+      It is not a source observation timestamp and is not used by the current-state
+      Phase 10 metrics.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        description: Calendar date at day grain for MetricFlow technical support.
+        granularity: day
+        tests:
+          - not_null
+          - unique
+
+  - name: source_system
+    description: Current synthetic source-system master used by crosswalk, survivorship and lineage outputs.
+    columns:
+      - name: source_system_id
+        tests: [not_null, unique]
+      - name: source_system_code
+        tests: [not_null, unique]
+      - name: is_active
+        tests: [not_null]
+
+  - name: master_currency
+    description: Minimal fiat currency reference required by current instrument mastering.
+    columns:
+      - name: currency_id
+        tests: [not_null, unique]
+      - name: iso4217_code
+        tests: [not_null, unique]
+      - name: currency_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: [active, inactive]
+
+  - name: attribute_source_priority
+    description: Configurable Phase 6 attribute-level priorities, validity rules and freshness requirements.
+    columns:
+      - name: attribute_source_priority_id
+        tests: [not_null, unique]
+      - name: entity_type
+        tests: [not_null]
+      - name: attribute_name
+        tests: [not_null]
+      - name: source_system_code
+        tests: [not_null]
+      - name: priority_rank
+        tests: [not_null]

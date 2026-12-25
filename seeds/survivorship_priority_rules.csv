@@ -1,0 +1,19 @@
+entity_type,attribute_name,source_system_code,priority_rank,freshness_days,is_critical,nulls_allowed,validity_rule,rule_note
+instrument,isin,PROVIDER_A,1,365,false,false,valid_isin,Registry-backed identity evidence only
+instrument,isin,PROVIDER_B,2,365,false,false,valid_isin,Registry-backed identity evidence only
+instrument,isin,PROVIDER_C,3,365,false,false,valid_isin,Registry-backed identity evidence only
+instrument,instrument_name,PROVIDER_A,1,365,false,false,non_blank_text,Prefer Provider A naming convention
+instrument,instrument_name,PROVIDER_B,2,365,false,false,non_blank_text,Fallback naming source
+instrument,instrument_name,PROVIDER_C,3,365,false,false,non_blank_text,Fallback naming source
+instrument,instrument_type,PROVIDER_A,1,365,true,false,equity_or_bond,Provider classification is authoritative when valid
+instrument,instrument_type,PROVIDER_B,2,365,true,false,equity_or_bond,Fallback classification source
+instrument,instrument_type,PROVIDER_C,3,365,true,false,equity_or_bond,Fallback classification source
+instrument,issue_currency_code,PROVIDER_A,1,365,true,true,fiat_currency,Prefer Provider A but block conflicting currencies
+instrument,issue_currency_code,PROVIDER_B,2,365,true,true,fiat_currency,Fallback when Provider A is null or invalid
+instrument,issue_currency_code,PROVIDER_C,3,365,true,true,fiat_currency,Fallback when higher-priority values are unavailable
+instrument,maturity_date,PROVIDER_A,1,730,false,true,bond_date,Longer freshness window for bond maturity
+instrument,maturity_date,PROVIDER_B,2,730,false,true,bond_date,Fallback maturity source
+instrument,maturity_date,PROVIDER_C,3,730,false,true,bond_date,Fallback maturity source
+instrument,instrument_status,PROVIDER_A,1,90,true,false,known_status,Status must be reasonably fresh
+instrument,instrument_status,PROVIDER_B,2,90,true,false,known_status,Fresh fallback status source
+instrument,instrument_status,PROVIDER_C,3,90,true,false,known_status,Fresh fallback status source

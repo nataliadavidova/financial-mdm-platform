@@ -1,0 +1,147 @@
+name: financial_instruments_mdm
+version: 1.0.0
+config-version: 2
+
+profile: financial_mdm
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  financial_instruments_mdm:
+    +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+    reference:
+      +schema: marts
+      +materialized: table
+    survivorship:
+      +materialized: view
+    incremental:
+      +schema: marts
+      +materialized: incremental
+
+seeds:
+  financial_instruments_mdm:
+    +schema: raw
+    +quote_columns: true
+    provider_a_instruments:
+      +column_types:
+        source_record_id: varchar(32)
+        provider_instrument_id: varchar(32)
+        security_name: varchar(128)
+        security_type: varchar(32)
+        isin: varchar(12)
+        issuer_name: varchar(128)
+        issue_ccy: varchar(8)
+        maturity_dt: varchar(32)
+        provider_classification: varchar(32)
+        record_status: varchar(32)
+        source_updated_at: varchar(64)
+    provider_b_instruments:
+      +column_types:
+        provider_record_key: varchar(32)
+        instrument_code: varchar(32)
+        name: varchar(128)
+        asset_kind: varchar(32)
+        isin_code: varchar(12)
+        issuer: varchar(128)
+        denomination_currency: varchar(8)
+        maturity_date: varchar(32)
+        class_code: varchar(32)
+        lifecycle: varchar(32)
+        last_refresh: varchar(64)
+    provider_c_instruments:
+      +column_types:
+        row_key: varchar(32)
+        instrument_ref: varchar(32)
+        display_label: varchar(128)
+        kind: varchar(32)
+        global_id: varchar(12)
+        issuer_label: varchar(128)
+        issue_currency: varchar(8)
+        maturity: varchar(32)
+        category: varchar(32)
+        life_cycle: varchar(32)
+        modified_at_epoch: varchar(32)
+    provider_a_listings:
+      +column_types:
+        source_listing_record_id: varchar(32)
+        provider_instrument_id: varchar(32)
+        listing_id: varchar(32)
+        mic: varchar(8)
+        local_symbol: varchar(32)
+        trade_ccy: varchar(8)
+        segment: varchar(32)
+        listing_status: varchar(32)
+        observed_at: varchar(32)
+    provider_b_listings:
+      +column_types:
+        listing_record_key: varchar(32)
+        instrument_code: varchar(32)
+        exchange_code: varchar(8)
+        ticker: varchar(32)
+        quote_currency: varchar(8)
+        market_segment: varchar(32)
+        status: varchar(32)
+        observed_timestamp: varchar(64)
+    provider_c_listings:
+      +column_types:
+        listing_key: varchar(32)
+        instrument_ref: varchar(32)
+        venue_code: varchar(8)
+        symbol: varchar(32)
+        trading_currency: varchar(8)
+        market: varchar(32)
+        life_cycle: varchar(32)
+        as_of_epoch: varchar(32)
+    classification_mappings:
+      +column_types:
+        source_system_code: varchar(32)
+        source_classification: varchar(64)
+        canonical_instrument_type: varchar(32)
+        mapping_note: varchar(128)
+    currency_mappings:
+      +column_types:
+        source_system_code: varchar(32)
+        source_currency_code: varchar(8)
+        canonical_currency_code: varchar(8)
+        mapping_note: varchar(128)
+    normalization_config:
+      +column_types:
+        config_key: varchar(64)
+        config_value: varchar(128)
+        config_description: varchar(256)
+    source_system_reference:
+      +column_types:
+        source_system_code: varchar(32)
+        source_system_name: varchar(128)
+        description: varchar(256)
+        is_active: boolean
+    currency_reference:
+      +column_types:
+        iso4217_code: varchar(3)
+        numeric_code: smallint
+        currency_name: varchar(128)
+        minor_unit: smallint
+        currency_status: varchar(32)
+    survivorship_priority_rules:
+      +column_types:
+        entity_type: varchar(32)
+        attribute_name: varchar(64)
+        source_system_code: varchar(32)
+        priority_rank: smallint
+        freshness_days: integer
+        is_critical: boolean
+        nulls_allowed: boolean
+        validity_rule: varchar(64)
+        rule_note: varchar(256)

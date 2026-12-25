@@ -1,0 +1,10 @@
+source_system_code,source_classification,canonical_instrument_type,mapping_note
+PROVIDER_A,STOCK,EQUITY,Provider A stock classification
+PROVIDER_A,GOVT_BOND,BOND,Provider A government bond classification
+PROVIDER_A,CORP_BOND,BOND,Provider A corporate bond classification
+PROVIDER_B,EQ_COMMON,EQUITY,Provider B common equity classification
+PROVIDER_B,GOVT_NOTE,BOND,Provider B government note classification
+PROVIDER_B,CORP_NOTE,BOND,Provider B corporate note classification
+PROVIDER_C,COMMON_STOCK,EQUITY,Provider C common stock classification
+PROVIDER_C,TREASURY,BOND,Provider C treasury classification
+PROVIDER_C,CORPORATE_DEBT,BOND,Provider C corporate debt classification

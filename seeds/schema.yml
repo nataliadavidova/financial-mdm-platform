@@ -1,0 +1,21 @@
+version: 2
+
+seeds:
+  - name: provider_a_instruments
+    description: Raw Provider A instrument observations; provider_instrument_id is instrument-level.
+  - name: provider_b_instruments
+    description: Raw Provider B instrument observations; instrument_code is instrument-level and text-padded.
+  - name: provider_c_instruments
+    description: Raw Provider C instrument observations; instrument_ref is instrument-level and text-padded.
+  - name: provider_a_listings
+    description: Raw Provider A listing observations; listing_id is separate from the instrument identifier.
+  - name: provider_b_listings
+    description: Raw Provider B listing observations; listing_record_key is separate from instrument_code.
+  - name: provider_c_listings
+    description: Raw Provider C listing observations; listing_key is separate from instrument_ref.
+  - name: classification_mappings
+    description: Phase 4 source-classification to canonical instrument-type configuration.
+  - name: currency_mappings
+    description: Phase 4 source-currency to canonical fiat-currency configuration.
+  - name: normalization_config
+    description: Reproducible Phase 4 normalization parameters, including stale-record reference time.

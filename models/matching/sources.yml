@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: identity
+    description: Persistent database-owned identity state. dbt reads but does not manage these relations.
+    schema: identity
+    tables:
+      - name: instrument_identity_registry
+        description: Durable UUID assignment for validated instrument identities.
+      - name: instrument_source_mapping
+        description: Durable confirmed source-instrument-to-canonical-instrument mappings.

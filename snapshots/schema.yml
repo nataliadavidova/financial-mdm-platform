@@ -1,0 +1,25 @@
+version: 2
+
+snapshots:
+  - name: master_instrument_snapshot
+    description: SCD Type 2 history of authoritative current instrument golden records. dbt_valid_from/dbt_valid_to are snapshot observation intervals, not source effective-time intervals.
+    config:
+      tags: [phase9]
+    columns:
+      - name: dbt_scd_id
+        description: Unique dbt-generated historical version identifier.
+        tests: [not_null, unique]
+      - name: instrument_id
+        description: Stable persistent canonical instrument identity shared by all historical versions.
+        tests: [not_null]
+      - name: dbt_valid_from
+        description: Time when dbt observed this version during snapshot execution.
+        tests: [not_null]
+      - name: dbt_valid_to
+        description: Time when a later snapshot observed a changed or deleted version; NULL marks the current observed version.
+      - name: publication_status
+        description: Historical publication status, including publication_exception transitions.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [published, publication_exception]

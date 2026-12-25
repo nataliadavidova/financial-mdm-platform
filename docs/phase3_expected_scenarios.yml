@@ -1,0 +1,106 @@
+manifest_version: 1
+purpose: >-
+  Independent expectations for deliberately imperfect Phase 3 raw provider
+  data. These are not dbt tests and are not generated from the provider CSVs.
+as_of_date: "2026-12-18"
+scenarios:
+  - id: OVERLAP_NORTHSTAR_ENERGY
+    description: The same equity is supplied by all three providers.
+    records:
+      provider_a_instruments: ["000001"]
+      provider_b_instruments: ["B-000001"]
+      provider_c_instruments: ["C-000001"]
+    expected_outcome: Multiple raw observations of one future canonical identity; matching is deferred.
+
+  - id: MULTIPLE_LISTINGS_NORTHSTAR
+    description: One instrument has NYSE/USD and XETR/EUR listings.
+    records:
+      provider_a_listings: ["000001", "000002"]
+    expected_outcome: Listing rows remain separate from the instrument observation; no listing crosswalk is implemented in Phase 3.
+
+  - id: MULTIPLE_LISTINGS_AND_CURRENCIES
+    description: Delta Mobility and Ember Telecom have additional London listings in GBP while their issue currency is USD.
+    records:
+      provider_a_instruments: ["000004", "000005"]
+      provider_a_listings: ["000005", "000006", "000007", "000008"]
+    expected_outcome: Raw data preserves distinct issue and trading currencies.
+
+  - id: CONFLICTING_NAMES
+    description: Provider naming conventions disagree for Northstar Energy and Delta Mobility.
+    records:
+      provider_a_instruments: ["000001", "000004"]
+      provider_b_instruments: ["B-000001", "B-000004"]
+      provider_c_instruments: ["C-000001", "C-000004"]
+    expected_outcome: Conflicting source values remain untouched in raw seeds for future survivorship logic.
+
+  - id: CONFLICTING_ISSUE_CURRENCY
+    description: Juniper Utilities has USD in Provider A and CAD in Providers B and C.
+    records:
+      provider_a_instruments: ["000010"]
+      provider_b_instruments: ["B-000010"]
+      provider_c_instruments: ["C-000010"]
+    expected_outcome: Conflict is preserved; no canonical currency selection is attempted.
+
+  - id: MISSING_ATTRIBUTES
+    description: Missing issuer, issue currency, and other optional values are intentionally present.
+    records:
+      provider_a_instruments: ["000018", "000027"]
+      provider_b_instruments: ["B-000013"]
+      provider_c_instruments: ["C-000013"]
+    expected_outcome: Blank raw values load as NULL/empty source values according to dbt seed behavior; no imputation occurs.
+
+  - id: MISSING_ISIN
+    description: Several provider observations omit ISIN even though the raw instrument record exists.
+    records:
+      provider_a_instruments: ["000018"]
+      provider_b_instruments: ["B-000003", "B-000021", "B-000022"]
+    expected_outcome: Missing identifiers remain missing; future matching must not assume every instrument has an ISIN.
+
+  - id: INVALID_ISIN
+    description: ISIN-shaped values with deliberately incorrect check digits are present.
+    records:
+      provider_a_instruments: ["000028"]
+      provider_c_instruments: ["C-000007"]
+    expected_outcome: Values remain text in raw; future DQ should flag them as structurally invalid.
+
+  - id: DUPLICATE_SOURCE_RECORD
+    description: Provider A repeats one raw instrument row and Provider C repeats another.
+    records:
+      provider_a_instruments: ["000006", "000006"]
+      provider_c_instruments: ["C-000011", "C-000011"]
+    expected_outcome: Duplicate rows are retained in raw tables for later duplicate detection.
+
+  - id: STALE_RECORDS
+    description: Refresh timestamps are materially older than the Phase 3 as-of date.
+    records:
+      provider_b_instruments: ["B-000012"]
+      provider_c_instruments: ["C-000025"]
+    expected_outcome: Timestamp strings load unchanged; future freshness logic should classify both observations as stale.
+
+  - id: AMBIGUOUS_NO_ISIN_CANDIDATES
+    description: Two Provider B records share an issuer and generic name while omitting ISIN.
+    records:
+      provider_b_instruments: ["B-000021", "B-000022"]
+      provider_c_instruments: ["C-000021", "C-000022"]
+    expected_outcome: Future non-ISIN matching should keep the candidates ambiguous rather than force a golden identity.
+
+  - id: MISSING_EXTERNAL_INSTRUMENT_IDENTIFIER
+    description: Provider B and Provider C retain source records but omit their instrument-level identifier for one observation.
+    records:
+      provider_b_instruments: ["B-000022"]
+      provider_c_instruments: ["C-000022"]
+    expected_outcome: Raw source records remain loadable; future pre-identity DQ can be recorded without creating a crosswalk.
+
+  - id: UNMAPPED_CLASSIFICATION
+    description: Provider classification vocabularies include values outside the planned mapping vocabulary.
+    records:
+      provider_b_instruments: ["B-000036"]
+      provider_c_instruments: ["C-000024", "C-000033"]
+    expected_outcome: Classification values remain unchanged for later mapping/DQ; no staging transformation is added in Phase 3.
+
+  - id: LEADING_ZERO_IDENTIFIERS
+    description: Provider B and C instrument identifiers and source record keys contain significant leading zeros.
+    records:
+      provider_b_instruments: ["B-000002"]
+      provider_c_instruments: ["C-000002"]
+    expected_outcome: Identifier columns remain varchar/text and preserve their original zero padding.

@@ -1,0 +1,118 @@
+version: 2
+
+models:
+  - name: int_instrument_normalized
+    description: >-
+      UNION ALL of the three normalized provider instrument streams with
+      source mappings, stale flags, duplicate ranks, and disposition.
+    columns:
+      - name: source_system_code
+        tests: [not_null]
+      - name: source_dataset
+        tests: [not_null]
+      - name: source_row_hash
+        tests: [not_null]
+      - name: record_disposition
+        tests:
+          - accepted_values:
+              arguments:
+                values: [accepted, duplicate, quarantined]
+
+  - name: int_instrument_observations
+    description: Accepted, deduplicated provider instrument observations; no cross-provider merging.
+    columns:
+      - name: provider_instrument_id
+        tests: [not_null]
+      - name: canonical_instrument_type
+        tests: [not_null]
+      - name: record_disposition
+        tests:
+          - accepted_values:
+              arguments:
+                values: [accepted]
+
+  - name: int_instrument_duplicates
+    description: Non-winning duplicate provider instrument observations retained for accounting.
+    columns:
+      - name: record_disposition
+        tests:
+          - accepted_values:
+              arguments:
+                values: [duplicate]
+
+  - name: int_instrument_quarantine
+    description: Winning provider instrument rows unusable for normalized output, retained with reasons.
+    columns:
+      - name: quarantine_reason
+        tests: [not_null]
+      - name: record_disposition
+        tests:
+          - accepted_values:
+              arguments:
+                values: [quarantined]
+
+  - name: int_instrument_record_accounting
+    description: One row per provider instrument input row with accepted/duplicate/quarantined disposition.
+    columns:
+      - name: record_disposition
+        tests:
+          - accepted_values:
+              arguments:
+                values: [accepted, duplicate, quarantined]
+
+  - name: int_listing_normalized
+    description: UNION ALL of the three normalized provider listing streams with currency mappings, duplicate ranks, and disposition.
+    columns:
+      - name: source_system_code
+        tests: [not_null]
+      - name: source_dataset
+        tests: [not_null]
+      - name: source_row_hash
+        tests: [not_null]
+      - name: record_disposition
+        tests:
+          - accepted_values:
+              arguments:
+                values: [accepted, duplicate, quarantined]
+
+  - name: int_listing_observations
+    description: Accepted, deduplicated provider listing observations; no listing crosswalk or entity resolution.
+    columns:
+      - name: source_listing_id
+        tests: [not_null]
+      - name: canonical_trading_currency_code
+        tests: [not_null]
+      - name: record_disposition
+        tests:
+          - accepted_values:
+              arguments:
+                values: [accepted]
+
+  - name: int_listing_duplicates
+    description: Non-winning duplicate provider listing observations retained for accounting.
+    columns:
+      - name: record_disposition
+        tests:
+          - accepted_values:
+              arguments:
+                values: [duplicate]
+
+  - name: int_listing_quarantine
+    description: Winning provider listing rows unusable for normalized output, retained with reasons.
+    columns:
+      - name: quarantine_reason
+        tests: [not_null]
+      - name: record_disposition
+        tests:
+          - accepted_values:
+              arguments:
+                values: [quarantined]
+
+  - name: int_listing_record_accounting
+    description: One row per provider listing input row with accepted/duplicate/quarantined disposition.
+    columns:
+      - name: record_disposition
+        tests:
+          - accepted_values:
+              arguments:
+                values: [accepted, duplicate, quarantined]

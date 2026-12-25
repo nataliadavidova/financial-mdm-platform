@@ -1,0 +1,4 @@
+source_system_code,source_system_name,description,is_active
+PROVIDER_A,Synthetic Provider A,Primary synthetic reference provider,true
+PROVIDER_B,Synthetic Provider B,Secondary synthetic reference provider,true
+PROVIDER_C,Synthetic Provider C,Tertiary synthetic reference provider,true

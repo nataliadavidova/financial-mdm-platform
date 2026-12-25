@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: int_attribute_candidate_evaluations
+    description: All matched attribute candidates evaluated for validity, freshness and applicability, retaining rejection reasons.
+    columns:
+      - name: candidate_id
+        tests: [not_null, unique]
+      - name: is_eligible
+        tests:
+          - accepted_values:
+              arguments:
+                values: [true, false]
+
+  - name: int_matched_attribute_candidates
+    description: One row per matched canonical instrument, source observation and supported instrument attribute.
+    columns:
+      - name: candidate_id
+        tests: [not_null, unique]
+      - name: instrument_id
+        tests: [not_null]
+      - name: attribute_name
+        tests: [not_null]
+
+  - name: int_eligible_attribute_candidates
+    description: Valid, non-null, fresh and applicable attribute candidates; unresolved and ambiguous observations are excluded upstream.
+    columns:
+      - name: candidate_id
+        tests: [not_null, unique]
+      - name: is_eligible
+        tests:
+          - accepted_values:
+              arguments:
+                values: [true]
+
+  - name: int_ranked_attribute_candidates
+    description: All matched attribute candidates with eligibility, rejection reasons and deterministic eligible rank.
+    columns:
+      - name: candidate_id
+        tests: [not_null, unique]
+      - name: source_system_code
+        tests: [not_null]
+
+  - name: int_attribute_conflicts
+    description: Attribute-level conflicts among valid eligible candidates, classified as critical or non-critical.
+    columns:
+      - name: instrument_id
+        tests: [not_null]
+      - name: attribute_name
+        tests: [not_null]
+      - name: conflict_severity
+        tests:
+          - accepted_values:
+              arguments:
+                values: [critical, non_critical]
+
+  - name: int_winning_attribute_values
+    description: One row per registered instrument and configured attribute, including selected values, conflicts and publication-relevant status.
+    columns:
+      - name: instrument_id
+        tests: [not_null]
+      - name: attribute_name
+        tests: [not_null]
+      - name: selection_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: [selected, critical_conflict, no_eligible_candidate, not_applicable]

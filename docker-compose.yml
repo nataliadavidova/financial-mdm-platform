@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-financial_mdm}
+      POSTGRES_USER: ${POSTGRES_USER:-financial_mdm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or the shell}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  dbt:
+    build:
+      context: .
+      dockerfile: docker/dbt/Dockerfile
+    working_dir: /usr/app
+    environment:
+      DBT_PROFILES_DIR: /usr/app/profiles
+      DBT_DB_HOST: postgres
+      DBT_DB_PORT: 5432
+      DBT_DB_NAME: ${POSTGRES_DB:-financial_mdm}
+      DBT_DB_USER: ${POSTGRES_USER:-financial_mdm}
+      DBT_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or the shell}
+      DBT_DB_SCHEMA: ${DBT_SCHEMA:-analytics}
+      DBT_THREADS: ${DBT_THREADS:-4}
+    volumes:
+      - .:/usr/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["tail", "-f", "/dev/null"]
+
+volumes:
+  postgres_data:
+    name: financial_mdm_release_validation_data

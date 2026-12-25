@@ -1,0 +1,129 @@
+version: 2
+
+models:
+  - name: smoke_test
+    description: Minimal Phase 2 connectivity and dbt materialization check.
+    columns:
+      - name: smoke_test_id
+        tests:
+          - not_null
+          - unique
+      - name: project_name
+        tests:
+          - not_null
+
+  - name: master_instrument
+    description: Current instrument golden records keyed by persistent registry UUID; rows with critical unresolved conflicts are publication exceptions.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: instrument_id
+        data_type: uuid
+        tests: [not_null, unique]
+      - name: isin
+        data_type: varchar(12)
+        tests: [not_null, unique]
+      - name: instrument_name
+        data_type: text
+        tests: [not_null]
+      - name: instrument_type
+        data_type: text
+        tests: [not_null]
+      - name: instrument_status
+        data_type: text
+        description: Normalized current status; nullable only when the row is a publication exception.
+      - name: publication_status
+        data_type: text
+        tests:
+          - accepted_values:
+              arguments:
+                values: [published, publication_exception]
+      - name: issuer_id
+        data_type: uuid
+      - name: issue_currency_id
+        data_type: uuid
+      - name: maturity_date
+        data_type: date
+      - name: publication_exception_reason
+        data_type: text
+      - name: created_at
+        data_type: timestamptz
+      - name: updated_at
+        data_type: timestamptz
+
+  - name: published_instruments
+    description: Consumer-facing current instrument dataset containing only golden records approved for publication.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: instrument_id
+        data_type: uuid
+        tests: [not_null, unique]
+      - name: issuer_id
+        data_type: uuid
+      - name: isin
+        data_type: varchar(12)
+        tests: [not_null, unique]
+      - name: instrument_name
+        data_type: text
+        tests: [not_null]
+      - name: instrument_type
+        data_type: text
+        tests: [not_null]
+      - name: issue_currency_id
+        data_type: uuid
+      - name: maturity_date
+        data_type: date
+      - name: instrument_status
+        data_type: text
+        tests: [not_null]
+      - name: publication_status
+        data_type: text
+        tests:
+          - accepted_values:
+              arguments:
+                values: [published]
+      - name: created_at
+        data_type: timestamptz
+      - name: updated_at
+        data_type: timestamptz
+
+  - name: instrument_publication_exceptions
+    description: Registered instruments withheld from publication because required attributes or critical conflicts could not be selected reliably.
+    columns:
+      - name: instrument_id
+        tests: [not_null, unique]
+
+  - name: attribute_lineage
+    description: Candidate and selected source contributions for current instrument attributes, including raw/normalized values and rejection rationale.
+    columns:
+      - name: attribute_lineage_id
+        tests: [not_null, unique]
+      - name: instrument_id
+        tests: [not_null]
+      - name: attribute_name
+        tests: [not_null]
+      - name: source_system_id
+        tests: [not_null]
+
+  - name: current_data_quality_issues
+    description: Current queryable union of source quarantine, matching review, survivorship conflict, and publication-blocking issues; not a historical incident ledger.
+    columns:
+      - name: dq_issue_id
+        tests: [not_null, unique]
+      - name: issue_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: [instrument_quarantine, listing_quarantine, matching_queue, survivorship_conflict, publication_exception]
+      - name: severity
+        tests:
+          - accepted_values:
+              arguments:
+                values: [error, review, warning, critical]
+      - name: is_blocking
+        tests: [not_null]
+      - name: issue_reason
+        tests: [not_null]

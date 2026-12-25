@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: stg_provider_a_instruments
+    description: One normalized staging row per raw Provider A instrument row.
+    columns:
+      - name: source_system_code
+        description: Explicit logical source-system identifier.
+        tests: [not_null]
+      - name: source_dataset
+        tests: [not_null]
+      - name: source_row_hash
+        description: Hash of preserved raw source fields used for deterministic duplicate grouping.
+        tests: [not_null]
+      - name: isin_status
+        description: valid, missing, or invalid after normalization and check-digit validation.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [valid, missing, invalid]
+
+  - name: stg_provider_b_instruments
+    description: One normalized staging row per raw Provider B instrument row.
+    columns:
+      - name: source_system_code
+        tests: [not_null]
+      - name: source_dataset
+        tests: [not_null]
+      - name: source_row_hash
+        tests: [not_null]
+      - name: isin_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: [valid, missing, invalid]
+
+  - name: stg_provider_c_instruments
+    description: One normalized staging row per raw Provider C instrument row.
+    columns:
+      - name: source_system_code
+        tests: [not_null]
+      - name: source_dataset
+        tests: [not_null]
+      - name: source_row_hash
+        tests: [not_null]
+      - name: isin_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: [valid, missing, invalid]
+
+  - name: stg_provider_a_listings
+    description: One normalized staging row per raw Provider A listing row.
+    columns:
+      - name: source_system_code
+        tests: [not_null]
+      - name: source_dataset
+        tests: [not_null]
+      - name: source_row_hash
+        tests: [not_null]
+
+  - name: stg_provider_b_listings
+    description: One normalized staging row per raw Provider B listing row.
+    columns:
+      - name: source_system_code
+        tests: [not_null]
+      - name: source_dataset
+        tests: [not_null]
+      - name: source_row_hash
+        tests: [not_null]
+
+  - name: stg_provider_c_listings
+    description: One normalized staging row per raw Provider C listing row.
+    columns:
+      - name: source_system_code
+        tests: [not_null]
+      - name: source_dataset
+        tests: [not_null]
+      - name: source_row_hash
+        tests: [not_null]

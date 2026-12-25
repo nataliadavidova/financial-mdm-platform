@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: int_incremental_instrument_change_fingerprints
+    description: Complete current-state fingerprint scan used to identify affected canonical instruments for the Phase 8 demonstration; not optimized CDC.
+    columns:
+      - name: instrument_id
+        data_type: uuid
+        tests: [not_null, unique]
+      - name: input_fingerprint
+        data_type: text
+        tests: [not_null]
+      - name: reference_timestamp
+        data_type: text
+
+  - name: master_instrument_incremental
+    description: Parallel incremental current instrument golden-record demonstration using persistent instrument UUIDs and delete+insert on instrument_id.
+    config:
+      on_schema_change: fail
+      contract:
+        enforced: true
+    columns:
+      - name: instrument_id
+        data_type: uuid
+        tests: [not_null, unique]
+      - name: issuer_id
+        data_type: uuid
+      - name: isin
+        data_type: varchar(12)
+        tests: [not_null, unique]
+      - name: instrument_name
+        data_type: text
+        tests: [not_null]
+      - name: instrument_type
+        data_type: text
+        tests: [not_null]
+      - name: issue_currency_id
+        data_type: uuid
+      - name: maturity_date
+        data_type: date
+      - name: instrument_status
+        data_type: text
+      - name: publication_status
+        data_type: text
+        tests:
+          - accepted_values:
+              arguments:
+                values: [published, publication_exception]
+      - name: publication_exception_reason
+        data_type: text
+      - name: created_at
+        data_type: timestamptz
+      - name: updated_at
+        data_type: timestamptz
+      - name: input_fingerprint
+        data_type: text
+        tests: [not_null]

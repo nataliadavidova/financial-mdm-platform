@@ -1,0 +1,13 @@
+source_system_code,source_currency_code,canonical_currency_code,mapping_note
+PROVIDER_A,USD,USD,ISO 4217 fiat currency
+PROVIDER_A,EUR,EUR,ISO 4217 fiat currency
+PROVIDER_A,GBP,GBP,ISO 4217 fiat currency
+PROVIDER_A,CAD,CAD,ISO 4217 fiat currency
+PROVIDER_B,USD,USD,ISO 4217 fiat currency
+PROVIDER_B,EUR,EUR,ISO 4217 fiat currency
+PROVIDER_B,GBP,GBP,ISO 4217 fiat currency
+PROVIDER_B,CAD,CAD,ISO 4217 fiat currency
+PROVIDER_C,USD,USD,ISO 4217 fiat currency
+PROVIDER_C,EUR,EUR,ISO 4217 fiat currency
+PROVIDER_C,GBP,GBP,ISO 4217 fiat currency
+PROVIDER_C,CAD,CAD,ISO 4217 fiat currency

@@ -1,0 +1,195 @@
+version: 2
+
+# Phase 10 semantic metadata. These definitions describe existing Gold relations;
+# they do not create or replace any dbt SQL model.
+semantic_models:
+  - name: master_instrument
+    description: >-
+      Current complete instrument golden-record dataset. It contains one row per
+      registered instrument, including rows withheld from publication.
+    model: ref('master_instrument')
+    defaults:
+      agg_time_dimension: updated_at
+    entities:
+      - name: instrument
+        type: primary
+        expr: instrument_id
+        description: Persistent canonical instrument UUID.
+    dimensions:
+      - name: instrument_type
+        type: categorical
+        expr: instrument_type
+        description: Current canonical classification, primarily equity or bond in the MVP.
+      - name: publication_status
+        type: categorical
+        expr: publication_status
+        description: "Current publication decision: published or publication_exception."
+      - name: instrument_status
+        type: categorical
+        expr: instrument_status
+        description: Current mastered lifecycle status where available.
+      - name: updated_at
+        type: time
+        type_params:
+          time_granularity: day
+        expr: updated_at
+        description: >-
+          Deterministic project reference timestamp copied onto the current golden
+          record; it is not a provider source-effective timestamp.
+    measures:
+      - name: instrument_count
+        description: Number of current golden-record rows.
+        agg: count
+        expr: instrument_id
+
+  - name: instrument_crosswalk
+    description: >-
+      Current provider-instrument crosswalk at one row per accepted provider
+      instrument observation. Unresolved and ambiguous rows have no canonical UUID.
+    model: ref('instrument_crosswalk')
+    defaults:
+      agg_time_dimension: updated_at
+    entities:
+      - name: source_mapping
+        type: primary
+        expr: instrument_crosswalk_id
+        description: Stable row identifier for an accepted provider observation.
+      - name: instrument
+        type: foreign
+        expr: matched_instrument_id
+        description: Optional canonical instrument UUID for matched observations.
+    dimensions:
+      - name: source_system_code
+        type: categorical
+        expr: source_system_code
+        description: Synthetic provider code retained at crosswalk grain.
+      - name: match_status
+        type: categorical
+        expr: match_status
+        description: "Current matching outcome: matched, unresolved, or ambiguous."
+      - name: match_method
+        type: categorical
+        expr: match_method
+        description: Deterministic method or review state used for the outcome.
+      - name: updated_at
+        type: time
+        type_params:
+          time_granularity: day
+        expr: updated_at
+        description: >-
+          Deterministic project reference timestamp used when the current crosswalk
+          was materialized; it is not a provider source-effective timestamp.
+    measures:
+      - name: source_mapping_count
+        description: Number of accepted provider instrument observations.
+        agg: count
+        expr: instrument_crosswalk_id
+
+  - name: current_data_quality_issues
+    description: >-
+      Current queryable data-quality issue output across quarantine, matching,
+      survivorship, and publication boundaries.
+    model: ref('current_data_quality_issues')
+    defaults:
+      agg_time_dimension: updated_at
+    entities:
+      - name: dq_issue
+        type: primary
+        expr: dq_issue_id
+        description: Stable identifier for one current data-quality issue.
+      - name: instrument
+        type: foreign
+        expr: instrument_id
+        description: Optional canonical instrument UUID when an issue is entity-scoped.
+    dimensions:
+      - name: issue_type
+        type: categorical
+        expr: issue_type
+        description: Current issue category.
+      - name: severity
+        type: categorical
+        expr: severity
+        description: Current issue severity.
+      - name: rule_code
+        type: categorical
+        expr: rule_code
+        description: Applied quality rule code.
+      - name: source_system_code
+        type: categorical
+        expr: source_system_code
+        description: Provider code when the issue originated from a provider observation.
+      - name: updated_at
+        type: time
+        type_params:
+          time_granularity: day
+        expr: updated_at
+        description: >-
+          Current issue projection update time when available. It is not a source
+          effective timestamp and can be NULL for issue types without one.
+    measures:
+      - name: dq_issue_count
+        description: Number of current data-quality issue rows.
+        agg: count
+        expr: dq_issue_id
+
+metrics:
+  - name: total_instruments
+    label: Total instruments
+    description: Count of all current instrument golden records, including publication exceptions.
+    type: simple
+    type_params:
+      measure: instrument_count
+
+  - name: published_instruments_count
+    label: Published instruments
+    description: Count of current golden records with publication_status equal to published.
+    type: simple
+    type_params:
+      measure: instrument_count
+    filter: "{{ Dimension('instrument__publication_status') }} = 'published'"
+
+  - name: publication_exceptions_count
+    label: Publication exceptions
+    description: Count of current golden records withheld by the publication boundary.
+    type: simple
+    type_params:
+      measure: instrument_count
+    filter: "{{ Dimension('instrument__publication_status') }} = 'publication_exception'"
+
+  - name: publication_rate
+    label: Publication rate
+    description: Published current instruments divided by all current instruments, on a 0-1 scale.
+    type: ratio
+    type_params:
+      numerator: published_instruments_count
+      denominator: total_instruments
+
+  - name: total_source_mappings
+    label: Total source mappings
+    description: Count of accepted provider instrument observations in the current crosswalk.
+    type: simple
+    type_params:
+      measure: source_mapping_count
+
+  - name: matched_source_mappings
+    label: Matched source mappings
+    description: Count of current crosswalk rows with match_status equal to matched.
+    type: simple
+    type_params:
+      measure: source_mapping_count
+    filter: "{{ Dimension('source_mapping__match_status') }} = 'matched'"
+
+  - name: matching_rate
+    label: Matching rate
+    description: Matched current source mappings divided by all current source mappings, on a 0-1 scale.
+    type: ratio
+    type_params:
+      numerator: matched_source_mappings
+      denominator: total_source_mappings
+
+  - name: current_dq_issues_count
+    label: Current data-quality issues
+    description: Count of rows in the current data-quality issues output.
+    type: simple
+    type_params:
+      measure: dq_issue_count

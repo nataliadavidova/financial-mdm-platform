@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "warnings": {
+    "cumulative_measured_total_tokens": 100000,
+    "default_phase_measured_total_tokens": 25000,
+    "phase_measured_total_tokens": {}
+  },
+  "notes": [
+    "Thresholds are token-usage warnings, not subscription billing limits.",
+    "Only explicitly reported measured total_tokens contribute to measured warnings.",
+    "Missing token fields remain unavailable."
+  ]
+}

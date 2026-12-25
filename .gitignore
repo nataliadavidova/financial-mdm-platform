@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+
+.DS_Store
+monitoring/token_usage_state.json
+monitoring/usage_events.jsonl
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+target/
+dbt_packages/
+logs/
+
+# Local databases and generated monitoring state
+*.db
+*.sqlite
+*.sqlite3
+*.log
+monitoring/
+
+.dbt/
+profiles/.user.yml
